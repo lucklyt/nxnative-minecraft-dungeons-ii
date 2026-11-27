@@ -38,6 +38,20 @@ offline UDP, login adapters, package extraction and Xcode project generation.
 Both architectures of the bundled extractor read the game's HtmlDocument
 images successfully.
 
+The iOS shader build completed all 15,826 keys with zero new compile failures.
+The signed build `2f73b018` installed over the existing iPad app on iPadOS
+27.2.1. At startup, the 60 FPS target was active and the game used the 339
+bundled prewarm entries added upstream for this title. Frame rate in gameplay
+was outside this check.
+
+Fresh Microsoft authorization on iPad returned XAL HRESULT 0, reached the
+game's original Minecraft login callback and delivered one cloud character.
+The game displayed its own account-link success dialog. The open account menu
+retained the previous status until the player reopened it, at which point it
+showed the account as linked. After a complete app restart, the account
+restored without requesting authorization and the game again delivered one
+cloud character. A fresh iPad cloud upload is still unverified.
+
 ## Upstream synchronization (2026-11-14)
 
 Merged upstream `b06f4e0e` while retaining this fork's Microsoft login,

@@ -2,13 +2,13 @@
 
 This repository is an experimental adaptation of [seedds/nxnative](https://github.com/seedds/nxnative)
 focused on **Minecraft Dungeons II**, title ID `0100A7C01B792000`, game version
-**1.1.3.0**, on Apple Silicon Mac and iPhone. The inherited games gallery below
+**1.1.3.0**, on Apple Silicon Mac, iPhone and iPad. The inherited games gallery below
 is upstream project information; other games have not been revalidated against
 this branch's shared host changes.
 
 ## Player features
 
-- **60 FPS target** on iPhone and Apple Silicon Mac, enabled automatically for
+- **60 FPS target** on iPhone, iPad and Apple Silicon Mac, enabled automatically for
   the supported game version. Actual frame rate depends on the device and scene.
 - **Sign in with your own Microsoft account** from the game's Settings.
 - **Microsoft cloud-save synchronization:** access your account's cloud
@@ -44,9 +44,10 @@ revalidated against this fork.
 
 ## Implementation and validation
 
-Upstream updates through `f36fa59b` (2026-11-28) are merged. The latest iPad
-Microsoft account-linking and cloud-save results will be recorded in the
-[merge validation notes](dm/games/0100A7C01B792000/README.md#upstream-synchronization-2026-11-28).
+Upstream updates through `f36fa59b` (2026-11-28) are merged. On iPad, Microsoft
+account linking, restoration after restart and cloud character retrieval passed. The account menu can
+retain the previous status immediately after linking. Reopening that menu
+refreshes it. See the [iPad validation notes](dm/games/0100A7C01B792000/README.md#upstream-synchronization-2026-11-28).
 
 The [game-specific notes](dm/games/0100A7C01B792000/README.md) document the memory
 adaptations, frame pacing, Microsoft authentication and cloud-upload fixes.
@@ -54,12 +55,8 @@ These changes are stored as source and game-profile data and apply automatically
 when repacking the supported version. Shared host fixes may also affect other
 games that use those paths.
 
-Mac and signed iPhone builds passed, along with host tests, 46 ARM64 login-adapter
-tests, 14 registry tests and four documentation tests. Original game uploads
-returned HTTP 201 and completion status 200. The latest cross-game regression
-attempt is blocked by missing locked Metal tools; it is not a cross-game
-compatibility guarantee. See the game-specific notes for detailed evidence and
-remaining validation gaps.
+The signed iPhone build was tested with progress uploads through the game's
+normal save flow. See the game-specific notes for validation by device.
 
 ## Build and install
 
