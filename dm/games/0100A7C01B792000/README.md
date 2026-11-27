@@ -17,6 +17,27 @@ original level-100 cloud-save uploads (HTTP 201, final status 200). Automatic
 cold restoration and primary-account status reporting passed signed-device tests;
 see the validation and open issues below.
 
+## Upstream synchronization (2026-11-28)
+
+Merged upstream `f36fa59b`. The fork keeps the exact-build Microsoft account
+adapters and native HTTPS. Offline network calls use upstream's local UDP and
+event descriptors. The iPad build uses the existing app identifier so its app
+data remains available across the update.
+
+Upstream also adds its local user selector and per-user save transactions. The
+primary user's original save path is retained. This is separate from Microsoft
+account authorization and Microsoft cloud saves.
+
+The base and 1.1.3.0 update reproduced an [unpaired sparse HtmlDocument](../../../docs/reference/packing.md#an-htmldocument-update-leaves-a-sparse-base-unpaired).
+After the extractor fix, the three HtmlDocument images, main game and DLC
+extract with integrity checks enabled.
+
+The Mac host builds and checks its service tables. Targeted host tests and 110
+Python tests passed, covering account sessions and save separation, native TLS,
+offline UDP, login adapters, package extraction and Xcode project generation.
+Both architectures of the bundled extractor read the game's HtmlDocument
+images successfully.
+
 ## Upstream synchronization (2026-11-14)
 
 Merged upstream `b06f4e0e` while retaining this fork's Microsoft login,
@@ -543,10 +564,19 @@ These checks do not establish playability.
 
 ## Found on this game
 
+- [Local account selection, sessions and separate saves](../../../docs/reference/services.md#local-account-selection-sessions-and-separate-saves): host repair landed in [9e6acda6](https://github.com/seedds/nxnative/commit/9e6acda68d5f61f2e75be537b660684f2df3f47c), addressing [PR #2846](https://github.com/seedds/nxnative/pull/2846), and verified with synthetic accounts and saves across two fresh process restarts. The original PR reported about 40 seconds of two-player play on a carried implementation; gameplay and iOS validation of the landed implementation remain [open](#open).
+- [Provisional Unreal profiles asked an iPhone for 64 GB](../../../docs/reference/memory.md#provisional-unreal-profiles-asked-an-iphone-for-64-gb): resolved, the profile takes the 5 GB block (GitHub issue #2278); not yet on an iPhone
 - [Compute dispatches past the pipeline's thread limit](../../../docs/reference/shaders.md#compute-dispatches-past-the-pipelines-thread-limit): resolved, found offline (no M1 or M2 run): compute shader `ce4e9fdf514d0196` (8x8x8) took 124 registers on `applegpu_g13s` / `applegpu_g14g`, which allows 384 threads, so on an M1 or M2 its dispatches ran nothing; 104 with the local size on the kernel. What it draws is not known.
 - [Unreal's frame limit and present interval, found by name](../../../docs/reference/frame-rate.md#unreals-frame-limit-and-present-interval-found-by-name): 60 and 120 by `rhi.SyncInterval` alone
 - [Layer frame history](../../../docs/reference/services.md#layer-frame-history)
 - [The offline pages of a sparse base game stop the build as a damaged NSP](../../../docs/reference/packing.md#the-offline-pages-of-a-sparse-base-game-stop-the-build-as-a-damaged-nsp)
+- [Offline pages of a sparse base game are incomplete without its update patch](../../../docs/reference/packing.md#offline-pages-of-a-sparse-base-game-are-incomplete-without-its-update-patch)
 - [The survey's build ID lookup stops on the base game alone with a hash error](../../../docs/reference/packing.md#the-surveys-build-id-lookup-stops-on-the-base-game-alone-with-a-hash-error)
 - [A shader build leaves a file per shader output while it runs or after a stop](../../../docs/reference/packing.md#a-shader-build-leaves-a-file-per-shader-output-while-it-runs-or-after-a-stop): measured here, its 61,655 library files the same under the new chain
 - [Writes beside a packaged texture in a shared host page](../../../docs/reference/nvn-objects.md#writes-beside-a-packaged-texture-in-a-shared-host-page): after GPU stores into packaged textures' storage, 17 small textures were uploaded again by writes beside them, until the stores wrote their edge bytes too
+
+## Open
+
+### Local account support
+
+The upstream local account selector and separate save transactions are included. The primary user retains its saves. Local co-op, separate progress and the new selector still need device validation.

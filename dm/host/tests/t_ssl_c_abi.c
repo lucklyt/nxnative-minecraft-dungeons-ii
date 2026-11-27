@@ -1,5 +1,6 @@
 // Exercise the actual Result/out-byte C ABI used by the game's libcurl.
 #include "../hle_net.c"
+__thread _Atomic int dm_host_work;
 #include <assert.h>
 #include <arpa/inet.h>
 #include <time.h>

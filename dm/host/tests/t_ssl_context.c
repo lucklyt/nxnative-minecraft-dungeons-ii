@@ -1,6 +1,7 @@
 // A network library must be able to own its SSL configuration while offline.
 // Creating that configuration must never make connections or authentication succeed.
 #include "../hle_net.c"
+__thread _Atomic int dm_host_work;
 #include <assert.h>
 
 uint64_t now_ns(void) { return 1; }

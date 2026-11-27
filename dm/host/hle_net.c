@@ -3,6 +3,7 @@
 // still require genuine user authentication; transport success never supplies tokens.
 #include "hle.h"
 #include "net_transport.h"
+#include "hle_net.h"
 #include "net_tls.h"
 #include <stdatomic.h>
 #include <pthread.h>
@@ -35,54 +36,54 @@ int dm_sk_poll(void *f, uint64_t n, int t) {
 int dm_sk_select(int n, uint64_t *r, uint64_t *w, uint64_t *e, const int64_t *t) {
     return dm_net_enabled() ? dm_net_select(n, r, w, e, (void *)t) : offline_select(n, r, w, e, t);
 }
-HLE_FORCE("_ZN2nn6socket6SocketENS0_6FamilyENS0_4TypeENS0_8ProtocolE", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Socket, int a, int b, int c) { return dm_net_enabled() ? dm_net_socket(a,b,c) : sk_fail(); }
-HLE_FORCE("_ZN2nn6socket6SocketEiii", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Socket_1, int a, int b, int c) { return dm_net_enabled() ? dm_net_socket(a,b,c) : sk_fail(); }
-HLE_FORCE("nnsocketSocket", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Socket_2, int a, int b, int c) { return dm_net_enabled() ? dm_net_socket(a,b,c) : sk_fail(); }
-HLE_FORCE("_ZN2nn6socket4BindEiPKNS0_8SockAddrEj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Bind, int s, const void *a, unsigned n) { return dm_net_bind(s,a,n); }
-HLE_FORCE("_ZN2nn6socket4BindEiPK8sockaddrj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Bind_1, int s, const void *a, unsigned n) { return dm_net_bind(s,a,n); }
-HLE_FORCE("nnsocketBind", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Bind_2, int s, const void *a, unsigned n) { return dm_net_bind(s,a,n); }
-HLE_FORCE("_ZN2nn6socket7ConnectEiPKNS0_8SockAddrEj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Connect, int s, const void *a, unsigned n) { return dm_net_connect(s,a,n); }
-HLE_FORCE("_ZN2nn6socket7ConnectEiPK8sockaddrj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Connect_1, int s, const void *a, unsigned n) { return dm_net_connect(s,a,n); }
-HLE_FORCE("nnsocketConnect", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Connect_2, int s, const void *a, unsigned n) { return dm_net_connect(s,a,n); }
+HLE_FORCE("_ZN2nn6socket6SocketENS0_6FamilyENS0_4TypeENS0_8ProtocolE", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Socket, int a, int b, int c) { return dm_net_enabled() ? dm_net_socket(a,b,c) : dm_sk_socket(a,b,c); }
+HLE_FORCE("_ZN2nn6socket6SocketEiii", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Socket_1, int a, int b, int c) { return dm_net_enabled() ? dm_net_socket(a,b,c) : dm_sk_socket(a,b,c); }
+HLE_FORCE("nnsocketSocket", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Socket_2, int a, int b, int c) { return dm_net_enabled() ? dm_net_socket(a,b,c) : dm_sk_socket(a,b,c); }
+HLE_FORCE("_ZN2nn6socket4BindEiPKNS0_8SockAddrEj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Bind, int s, const void *a, unsigned n) { return dm_net_enabled() ? dm_net_bind(s,a,n) : dm_sk_bind(s,a,n); }
+HLE_FORCE("_ZN2nn6socket4BindEiPK8sockaddrj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Bind_1, int s, const void *a, unsigned n) { return dm_net_enabled() ? dm_net_bind(s,a,n) : dm_sk_bind(s,a,n); }
+HLE_FORCE("nnsocketBind", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Bind_2, int s, const void *a, unsigned n) { return dm_net_enabled() ? dm_net_bind(s,a,n) : dm_sk_bind(s,a,n); }
+HLE_FORCE("_ZN2nn6socket7ConnectEiPKNS0_8SockAddrEj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Connect, int s, const void *a, unsigned n) { return dm_net_enabled() ? dm_net_connect(s,a,n) : dm_sk_connect(s,a,n); }
+HLE_FORCE("_ZN2nn6socket7ConnectEiPK8sockaddrj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Connect_1, int s, const void *a, unsigned n) { return dm_net_enabled() ? dm_net_connect(s,a,n) : dm_sk_connect(s,a,n); }
+HLE_FORCE("nnsocketConnect", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Connect_2, int s, const void *a, unsigned n) { return dm_net_enabled() ? dm_net_connect(s,a,n) : dm_sk_connect(s,a,n); }
 HLE_FORCE("_ZN2nn6socket6ListenEii", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Listen, int s, int n) { return dm_net_listen(s,n); }
 HLE_FORCE("_ZN2nn6socket6AcceptEiPNS0_8SockAddrEPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Accept, int s, void *a, unsigned *n) { return dm_net_accept(s,a,n); }
 HLE_FORCE("_ZN2nn6socket6AcceptEiP8sockaddrPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Accept_1, int s, void *a, unsigned *n) { return dm_net_accept(s,a,n); }
-HLE_FORCE("_ZN2nn6socket5CloseEi", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Close, int s) { return dm_net_enabled() ? dm_net_close(s) : efd_close(s); }
-HLE_FORCE("nnsocketClose", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Close_1, int s) { return dm_net_enabled() ? dm_net_close(s) : efd_close(s); }
-HLE_FORCE("_ZN2nn6socket8ShutdownEii", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Shutdown, int s, int h) { return dm_net_shutdown(s,h); }
-HLE_FORCE("_ZN2nn6socket11GetPeerNameEiPNS0_8SockAddrEPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetPeerName, int s, void *a, unsigned *n) { return dm_net_name(s,a,n,1); }
-HLE_FORCE("_ZN2nn6socket11GetPeerNameEiP8sockaddrPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetPeerName_1, int s, void *a, unsigned *n) { return dm_net_name(s,a,n,1); }
-HLE_FORCE("nnsocketGetPeerName", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetPeerName_2, int s, void *a, unsigned *n) { return dm_net_name(s,a,n,1); }
-HLE_FORCE("_ZN2nn6socket11GetSockNameEiPNS0_8SockAddrEPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockName, int s, void *a, unsigned *n) { return dm_net_name(s,a,n,0); }
-HLE_FORCE("_ZN2nn6socket11GetSockNameEiP8sockaddrPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockName_1, int s, void *a, unsigned *n) { return dm_net_name(s,a,n,0); }
-HLE_FORCE("nnsocketGetSockName", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockName_2, int s, void *a, unsigned *n) { return dm_net_name(s,a,n,0); }
-HLE_FORCE("_ZN2nn6socket10GetSockOptEiNS0_5LevelENS0_6OptionEPvPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockOpt, int s, int l, int o, void *v, unsigned *n) { return dm_net_opt(s,l,o,v,n,0); }
-HLE_FORCE("_ZN2nn6socket10GetSockOptEiiiPvPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockOpt_1, int s, int l, int o, void *v, unsigned *n) { return dm_net_opt(s,l,o,v,n,0); }
-HLE_FORCE("nnsocketGetSockOpt", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockOpt_2, int s, int l, int o, void *v, unsigned *n) { return dm_net_opt(s,l,o,v,n,0); }
-HLE_FORCE("_ZN2nn6socket10SetSockOptEiNS0_5LevelENS0_6OptionEPKvj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_SetSockOpt, int s, int l, int o, const void *v, unsigned n) { return dm_net_opt(s,l,o,(void *)v,&n,1); }
-HLE_FORCE("_ZN2nn6socket10SetSockOptEiiiPKvj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_SetSockOpt_1, int s, int l, int o, const void *v, unsigned n) { return dm_net_opt(s,l,o,(void *)v,&n,1); }
-HLE_FORCE("nnsocketSetSockOpt", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_SetSockOpt_2, int s, int l, int o, const void *v, unsigned n) { return dm_net_opt(s,l,o,(void *)v,&n,1); }
-HLE_FORCE("_ZN2nn6socket5FcntlEiNS0_12FcntlCommandEz", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Fcntl, int s, int c, uint64_t v) { return dm_net_fcntl(s,c,v); }
-HLE_FORCE("_ZN2nn6socket5FcntlEiiz", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Fcntl_1, int s, int c, uint64_t v) { return dm_net_fcntl(s,c,v); }
-HLE_FORCE("nnsocketFcntl", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Fcntl_2, int s, int c, uint64_t v) { return dm_net_fcntl(s,c,v); }
+HLE_FORCE("_ZN2nn6socket5CloseEi", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Close, int s) { return dm_net_enabled() ? dm_net_close(s) : dm_sk_close(s); }
+HLE_FORCE("nnsocketClose", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Close_1, int s) { return dm_net_enabled() ? dm_net_close(s) : dm_sk_close(s); }
+HLE_FORCE("_ZN2nn6socket8ShutdownEii", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Shutdown, int s, int h) { return dm_net_enabled() ? dm_net_shutdown(s,h) : dm_sk_shutdown(s,h); }
+HLE_FORCE("_ZN2nn6socket11GetPeerNameEiPNS0_8SockAddrEPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetPeerName, int s, void *a, unsigned *n) { return dm_net_enabled() ? dm_net_name(s,a,n,1) : dm_sk_name(s,a,n,1); }
+HLE_FORCE("_ZN2nn6socket11GetPeerNameEiP8sockaddrPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetPeerName_1, int s, void *a, unsigned *n) { return dm_net_enabled() ? dm_net_name(s,a,n,1) : dm_sk_name(s,a,n,1); }
+HLE_FORCE("nnsocketGetPeerName", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetPeerName_2, int s, void *a, unsigned *n) { return dm_net_enabled() ? dm_net_name(s,a,n,1) : dm_sk_name(s,a,n,1); }
+HLE_FORCE("_ZN2nn6socket11GetSockNameEiPNS0_8SockAddrEPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockName, int s, void *a, unsigned *n) { return dm_net_enabled() ? dm_net_name(s,a,n,0) : dm_sk_name(s,a,n,0); }
+HLE_FORCE("_ZN2nn6socket11GetSockNameEiP8sockaddrPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockName_1, int s, void *a, unsigned *n) { return dm_net_enabled() ? dm_net_name(s,a,n,0) : dm_sk_name(s,a,n,0); }
+HLE_FORCE("nnsocketGetSockName", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockName_2, int s, void *a, unsigned *n) { return dm_net_enabled() ? dm_net_name(s,a,n,0) : dm_sk_name(s,a,n,0); }
+HLE_FORCE("_ZN2nn6socket10GetSockOptEiNS0_5LevelENS0_6OptionEPvPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockOpt, int s, int l, int o, void *v, unsigned *n) { return dm_net_enabled() ? dm_net_opt(s,l,o,v,n,0) : dm_sk_getopt(s,l,o,v,n); }
+HLE_FORCE("_ZN2nn6socket10GetSockOptEiiiPvPj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockOpt_1, int s, int l, int o, void *v, unsigned *n) { return dm_net_enabled() ? dm_net_opt(s,l,o,v,n,0) : dm_sk_getopt(s,l,o,v,n); }
+HLE_FORCE("nnsocketGetSockOpt", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetSockOpt_2, int s, int l, int o, void *v, unsigned *n) { return dm_net_enabled() ? dm_net_opt(s,l,o,v,n,0) : dm_sk_getopt(s,l,o,v,n); }
+HLE_FORCE("_ZN2nn6socket10SetSockOptEiNS0_5LevelENS0_6OptionEPKvj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_SetSockOpt, int s, int l, int o, const void *v, unsigned n) { return dm_net_enabled() ? dm_net_opt(s,l,o,(void *)v,&n,1) : dm_sk_setopt(s,l,o,v,n); }
+HLE_FORCE("_ZN2nn6socket10SetSockOptEiiiPKvj", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_SetSockOpt_1, int s, int l, int o, const void *v, unsigned n) { return dm_net_enabled() ? dm_net_opt(s,l,o,(void *)v,&n,1) : dm_sk_setopt(s,l,o,v,n); }
+HLE_FORCE("nnsocketSetSockOpt", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_SetSockOpt_2, int s, int l, int o, const void *v, unsigned n) { return dm_net_enabled() ? dm_net_opt(s,l,o,(void *)v,&n,1) : dm_sk_setopt(s,l,o,v,n); }
+HLE_FORCE("_ZN2nn6socket5FcntlEiNS0_12FcntlCommandEz", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Fcntl, int s, int c, uint64_t v) { return dm_net_enabled() ? dm_net_fcntl(s,c,v) : dm_sk_fcntl(s,c,v); }
+HLE_FORCE("_ZN2nn6socket5FcntlEiiz", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Fcntl_1, int s, int c, uint64_t v) { return dm_net_enabled() ? dm_net_fcntl(s,c,v) : dm_sk_fcntl(s,c,v); }
+HLE_FORCE("nnsocketFcntl", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Fcntl_2, int s, int c, uint64_t v) { return dm_net_enabled() ? dm_net_fcntl(s,c,v) : dm_sk_fcntl(s,c,v); }
 HLE_FORCE("_ZN2nn6socket5IoctlEijPvm", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Ioctl, int s, unsigned r, void *v, uint64_t n) { return dm_net_ioctl(s,r,v,n); }
 HLE_FORCE("_ZN2nn6socket4PollEPNS0_6PollFdEmi", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Poll, void *f, uint64_t n, int t) { return dm_sk_poll(f,n,t); }
 HLE_FORCE("_ZN2nn6socket4PollEP6pollfdmi", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Poll_1, void *f, uint64_t n, int t) { return dm_sk_poll(f,n,t); }
 HLE_FORCE("nnsocketPoll", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Poll_2, void *f, uint64_t n, int t) { return dm_sk_poll(f,n,t); }
 HLE_FORCE("_ZN2nn6socket6SelectEiPNS0_5FdSetES2_S2_PNS0_7TimeValE", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Select, int n, void *r, void *w, void *e, void *t) { return dm_sk_select(n,r,w,e,t); }
 HLE_FORCE("_ZN2nn6socket6SelectEiP6fd_setS2_S2_P7timeval", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_Select_1, int n, void *r, void *w, void *e, void *t) { return dm_sk_select(n,r,w,e,t); }
-HLE_FORCE("_ZN2nn6socket4RecvEiPvmNS0_7MsgFlagE", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Recv, int s, void *b, uint64_t n, int f) { return dm_net_recv(s,b,n,f,NULL,NULL); }
-HLE_FORCE("_ZN2nn6socket4RecvEiPvmi", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Recv_1, int s, void *b, uint64_t n, int f) { return dm_net_recv(s,b,n,f,NULL,NULL); }
-HLE_FORCE("nnsocketRecv", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Recv_2, int s, void *b, uint64_t n, int f) { return dm_net_recv(s,b,n,f,NULL,NULL); }
-HLE_FORCE("_ZN2nn6socket4ReadEiPvm", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Read, int s, void *b, uint64_t n) { return dm_net_read(s,b,n); }
-HLE_FORCE("_ZN2nn6socket8RecvFromEiPvmNS0_7MsgFlagEPNS0_8SockAddrEPj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_RecvFrom, int s, void *b, uint64_t n, int f, void *a, unsigned *al) { return dm_net_recv(s,b,n,f,a,al); }
-HLE_FORCE("_ZN2nn6socket8RecvFromEiPvmiP8sockaddrPj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_RecvFrom_1, int s, void *b, uint64_t n, int f, void *a, unsigned *al) { return dm_net_recv(s,b,n,f,a,al); }
-HLE_FORCE("_ZN2nn6socket4SendEiPKvmNS0_7MsgFlagE", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Send, int s, const void *b, uint64_t n, int f) { return dm_net_send(s,b,n,f,NULL,0); }
-HLE_FORCE("_ZN2nn6socket4SendEiPKvmi", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Send_1, int s, const void *b, uint64_t n, int f) { return dm_net_send(s,b,n,f,NULL,0); }
-HLE_FORCE("nnsocketSend", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Send_2, int s, const void *b, uint64_t n, int f) { return dm_net_send(s,b,n,f,NULL,0); }
-HLE_FORCE("_ZN2nn6socket5WriteEiPKvm", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Write, int s, const void *b, uint64_t n) { return dm_net_write(s,b,n); }
-HLE_FORCE("_ZN2nn6socket6SendToEiPKvmNS0_7MsgFlagEPKNS0_8SockAddrEj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_SendTo, int s, const void *b, uint64_t n, int f, const void *a, unsigned al) { return dm_net_send(s,b,n,f,a,al); }
-HLE_FORCE("_ZN2nn6socket6SendToEiPKvmiPK8sockaddrj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_SendTo_1, int s, const void *b, uint64_t n, int f, const void *a, unsigned al) { return dm_net_send(s,b,n,f,a,al); }
+HLE_FORCE("_ZN2nn6socket4RecvEiPvmNS0_7MsgFlagE", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Recv, int s, void *b, uint64_t n, int f) { return dm_net_enabled() ? dm_net_recv(s,b,n,f,NULL,NULL) : dm_sk_recvfrom(s,b,n,f,NULL,NULL); }
+HLE_FORCE("_ZN2nn6socket4RecvEiPvmi", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Recv_1, int s, void *b, uint64_t n, int f) { return dm_net_enabled() ? dm_net_recv(s,b,n,f,NULL,NULL) : dm_sk_recvfrom(s,b,n,f,NULL,NULL); }
+HLE_FORCE("nnsocketRecv", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Recv_2, int s, void *b, uint64_t n, int f) { return dm_net_enabled() ? dm_net_recv(s,b,n,f,NULL,NULL) : dm_sk_recvfrom(s,b,n,f,NULL,NULL); }
+HLE_FORCE("_ZN2nn6socket4ReadEiPvm", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Read, int s, void *b, uint64_t n) { return dm_net_enabled() ? dm_net_read(s,b,n) : dm_sk_read(s,b,n); }
+HLE_FORCE("_ZN2nn6socket8RecvFromEiPvmNS0_7MsgFlagEPNS0_8SockAddrEPj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_RecvFrom, int s, void *b, uint64_t n, int f, void *a, unsigned *al) { return dm_net_enabled() ? dm_net_recv(s,b,n,f,a,al) : dm_sk_recvfrom(s,b,n,f,a,al); }
+HLE_FORCE("_ZN2nn6socket8RecvFromEiPvmiP8sockaddrPj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_RecvFrom_1, int s, void *b, uint64_t n, int f, void *a, unsigned *al) { return dm_net_enabled() ? dm_net_recv(s,b,n,f,a,al) : dm_sk_recvfrom(s,b,n,f,a,al); }
+HLE_FORCE("_ZN2nn6socket4SendEiPKvmNS0_7MsgFlagE", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Send, int s, const void *b, uint64_t n, int f) { return dm_net_enabled() ? dm_net_send(s,b,n,f,NULL,0) : dm_sk_sendto(s,b,n,f,NULL,0); }
+HLE_FORCE("_ZN2nn6socket4SendEiPKvmi", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Send_1, int s, const void *b, uint64_t n, int f) { return dm_net_enabled() ? dm_net_send(s,b,n,f,NULL,0) : dm_sk_sendto(s,b,n,f,NULL,0); }
+HLE_FORCE("nnsocketSend", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Send_2, int s, const void *b, uint64_t n, int f) { return dm_net_enabled() ? dm_net_send(s,b,n,f,NULL,0) : dm_sk_sendto(s,b,n,f,NULL,0); }
+HLE_FORCE("_ZN2nn6socket5WriteEiPKvm", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_Write, int s, const void *b, uint64_t n) { return dm_net_enabled() ? dm_net_write(s,b,n) : dm_sk_write(s,b,n); }
+HLE_FORCE("_ZN2nn6socket6SendToEiPKvmNS0_7MsgFlagEPKNS0_8SockAddrEj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_SendTo, int s, const void *b, uint64_t n, int f, const void *a, unsigned al) { return dm_net_enabled() ? dm_net_send(s,b,n,f,a,al) : dm_sk_sendto(s,b,n,f,a,al); }
+HLE_FORCE("_ZN2nn6socket6SendToEiPKvmiPK8sockaddrj", "native transport when DM_NETWORK=1; offline otherwise", long, h_sk_SendTo_1, int s, const void *b, uint64_t n, int f, const void *a, unsigned al) { return dm_net_enabled() ? dm_net_send(s,b,n,f,a,al) : dm_sk_sendto(s,b,n,f,a,al); }
 HLE_FORCE("_ZN2nn6socket11GetAddrInfoEPKcS2_PKNS0_8AddrInfoEPPS3_", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetAddrInfo, const char *h, const char *s, const void *hint, void **res) { return dm_net_getaddrinfo(h,s,hint,res); }
 HLE_FORCE("_ZN2nn6socket11GetAddrInfoEPKcS2_PK8addrinfoPPS3_", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GetAddrInfo_1, const char *h, const char *s, const void *hint, void **res) { return dm_net_getaddrinfo(h,s,hint,res); }
 HLE_FORCE("_ZN2nn6socket12FreeAddrInfoEPNS0_8AddrInfoE", "native transport when DM_NETWORK=1; offline otherwise", void, h_sk_FreeAddrInfo, void *ai) { dm_net_freeaddrinfo(ai); }
@@ -97,7 +98,7 @@ HLE_FORCE("nnsocketSetLastErrno", "native transport when DM_NETWORK=1; offline o
 // Resolver option helpers remain native: key 0x2711 generates a local random
 // request ID (SDK 20.5.15 resolver::CreateRandomId), not a service connection.
 HLE_FORCE("_ZN2nn6socket7EventFdEmNS0_12EventFdFlagsE", "native event counter in explicit network mode", int, h_sk_EventFd, uint64_t v, int f) { return dm_net_enabled() ? dm_net_eventfd(v,f) : efd_create(v,f); }
-HLE_FORCE("_ZN2nn6socket11EventFdReadEiPm", "read native event counter", int, h_sk_EventFdRead, int s, uint64_t *v) { return dm_net_enabled() ? (dm_net_read(s,v,8)==8 ? 0 : -1) : efd_read(s,v); }
+HLE_FORCE("_ZN2nn6socket11EventFdReadEiPm", "read native event counter", int, h_sk_EventFdRead, int s, uint64_t *v) { if (dm_net_enabled()) return dm_net_read(s,v,8)==8 ? 0 : -1; uint64_t value = 0; int r = efd_read(s, &value); if (!r && v) *v = value; return r; }
 HLE_FORCE("_ZN2nn6socket12EventFdWriteEim", "write native event counter", int, h_sk_EventFdWrite, int s, uint64_t v) { return dm_net_enabled() ? (dm_net_write(s,&v,8)==8 ? 0 : -1) : efd_write(s,v); }
 typedef struct ssl_local_context { void *guest; uint64_t id; int version; struct ssl_local_context *next; } ssl_local_context;
 static pthread_mutex_t g_ssl_context_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -223,7 +224,7 @@ HLE_FORCE("nnsocketAccept", "native transport when DM_NETWORK=1; offline otherwi
 
 HLE_FORCE("nnsocketListen", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_ListenC, int s, int n) { return dm_net_listen(s,n); }
 
-HLE_FORCE("nnsocketShutdown", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_ShutdownC, int s, int h) { return dm_net_shutdown(s,h); }
+HLE_FORCE("nnsocketShutdown", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_ShutdownC, int s, int h) { return dm_net_enabled() ? dm_net_shutdown(s,h) : dm_sk_shutdown(s,h); }
 
 HLE_FORCE("nnsocketGetAddrInfo", "native transport when DM_NETWORK=1; offline otherwise", int, h_sk_GaiC, const char *h, const char *s, const void *hint, void **r) { return dm_net_getaddrinfo(h,s,hint,r); }
 
@@ -234,7 +235,12 @@ HLE_FORCE("_ZN2nn6socket11GAIStrErrorENS0_7AiErrnoE", "native transport when DM_
 HLE_FORCE("_ZN2nn6socket8internal10InitializeEi", "local socket initialization", Result, h_socket_InitializeInternal, int n) { (void)n; return RES_OK; }
 
 HLE_FORCE("poll", "socket readiness for the current network mode", int, h_libc_Poll, void *f, uint64_t n, int t) { return dm_sk_poll(f,n,t); }
-HLE_FORCE("_ZN2nn6socket8ShutdownEiNS0_14ShutdownMethodE", "socket shutdown", int, h_sk_Shutdown21, int s, int how) { return dm_net_shutdown(s,how); }
+HLE_FORCE("_ZN2nn6socket8ShutdownEiNS0_14ShutdownMethodE", "socket shutdown", int, h_sk_Shutdown21, int s, int how) { return dm_net_enabled() ? dm_net_shutdown(s,how) : dm_sk_shutdown(s,how); }
 HLE_FORCE("_ZN2nn6socket16GetHostEntByNameEPKc", "host name lookup", void *, h_sk_GetHostEnt21, const char *n) { return dm_net_gethostbyname(n); }
 HLE_FORCE("_ZN2nn6socket12SetAllocatorEPNS_14MemoryResourceE", "host owns its socket allocations", void, h_sk_SetAlloc, void *r) { (void)r; }
 HLE_FORCE("nnsocketGetAddrInfoWithOptions", "native name resolution; SDK resolver options remain local", int, h_sk_GaiOptions, const char *h, const char *s, const void *hint, void **out, const void *options, uint64_t n) { (void)options; (void)n; return dm_net_getaddrinfo(h,s,hint,out); }
+
+HLE_FORCE("nnsocketSendTo", "native or local datagram transport", long, h_nsk_SendTo, int s, const void *b, uint64_t n, int f, const void *a, unsigned al) { return h_sk_SendTo(s,b,n,f,a,al); }
+HLE_FORCE("nnsocketRecvFrom", "native or local datagram transport", long, h_nsk_RecvFrom, int s, void *b, uint64_t n, int f, void *a, unsigned *al) { return h_sk_RecvFrom(s,b,n,f,a,al); }
+HLE_FORCE("nnsocketRead", "native or local descriptor read", long, h_nsk_Read, int s, void *b, uint64_t n) { return h_sk_Read(s,b,n); }
+HLE_FORCE("nnsocketWrite", "native or local descriptor write", long, h_nsk_Write, int s, const void *b, uint64_t n) { return h_sk_Write(s,b,n); }
