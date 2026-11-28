@@ -52,6 +52,20 @@ showed the account as linked. After a complete app restart, the account
 restored without requesting authorization and the game again delivered one
 cloud character. A fresh iPad cloud upload is still unverified.
 
+### Online character loading on iPad
+
+Creating an online character added it to the server list, which grew from one
+character to two. The game then stayed on the character-loading screen. On a
+restart it stayed on the signing-in screen after the real Minecraft login
+callback and a second delivery of both cloud characters.
+
+The diagnostic build observed a Nintendo account availability value of zero
+and `LoadNetworkServiceAccountIdTokenCache` returning `0x2a2` before the cloud
+list arrived. The host has no Nintendo network account credential provider.
+This confirms a platform-service gap on the path. The exact condition that
+keeps the loading screen open is still unknown. The original offline character
+opened after a one-time offline launch with the same local save.
+
 ## Upstream synchronization (2026-11-14)
 
 Merged upstream `b06f4e0e` while retaining this fork's Microsoft login,
